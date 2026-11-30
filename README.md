@@ -71,3 +71,15 @@ ansible-playbook wdrozenie_portalu.yml --limit test --private-key ~/.ssh/jenkins
 
 - `Jenkinsfile` potoku `portal_szczerba` (Część 2, pkt 3),
 - potok monitorujący `monitoring_szczerba` (Część 2, pkt 4).
+
+## Potok Jenkins `portal_szczerba` (Jenkinsfile)
+
+| Uruchomienie | Walidacja | Paczka | TEST | PROD |
+|---|---|---|---|---|
+| zmiana w gałęzi `main` (Poll SCM) | ✓ | nowa `portal-<nr>.tar.gz` | ✓ + test | – |
+| ręcznie: `SRODOWISKO=TEST` | ✓ | nowa | ✓ + test | – |
+| ręcznie: `SRODOWISKO=PROD`, `WERSJA=n` | – | z budowania `n` (Copy Artifact) | – | ✓ po zatwierdzeniu (`input`) + test |
+
+- Paczka jest archiwizowana tylko po udanym teście na TEST, więc na PROD może trafić wyłącznie przetestowana paczka.
+- Wycofanie zmian: `SRODOWISKO=PROD` z wcześniejszym numerem budowania.
+- Test po wdrożeniu: `testy/test_portalu.sh <adres> <TEST|PROD> <numer budowania>`.
