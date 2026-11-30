@@ -76,7 +76,9 @@
         hidden: true
       register: portal_pliki_serwer
 
-    - name: Wyznaczenie plików, których nie ma już w repozytorium
+    # noqa ponizej: ansible-lint renderuje szablon z przykladowymi tekstami zamiast list i zglasza
+    # falszywy blad "can only concatenate str (not list)"; w przebiegu obie zmienne sa listami.
+    - name: Wyznaczenie plików, których nie ma już w repozytorium  # noqa: jinja[invalid]
       ansible.builtin.set_fact:
         portal_pliki_do_usuniecia: "{{ portal_na_serwerze | difference(portal_w_repozytorium + ['srodowisko.json']) }}"
       vars:
