@@ -101,11 +101,12 @@ pipeline {
         // brak paczki (budowanie nieudane lub nieistniejace) przerywa potok
         copyArtifacts(projectName: env.JOB_NAME, selector: specific(params.WERSJA),
                       filter: 'portal-*.tar.gz', target: 'promocja', fingerprintArtifacts: true)
-        sh '''
+        // numer wersji wprost z parametru potoku (nie ze zmiennej srodowiskowej powloki)
+        sh """
           rm -rf promocja/paczka && mkdir promocja/paczka
-          tar xzf promocja/portal-"$WERSJA".tar.gz -C promocja/paczka
+          tar xzf 'promocja/portal-${params.WERSJA}.tar.gz' -C promocja/paczka
           cat promocja/paczka/strona/version.json
-        '''
+        """
         script {
           def v = readJSON(file: 'promocja/paczka/strona/version.json')
           if (v.build != params.WERSJA) {
@@ -138,7 +139,7 @@ pipeline {
     stage('Test PROD') {
       when { expression { params.SRODOWISKO == 'PROD' } }
       steps {
-        sh 'bash testy/test_portalu.sh "$ADRES_PROD" PROD "$WERSJA"'
+        sh "bash testy/test_portalu.sh \"\$ADRES_PROD\" PROD '${params.WERSJA}'"
       }
     }
   }
