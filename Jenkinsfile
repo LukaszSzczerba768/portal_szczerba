@@ -1,6 +1,6 @@
 // Potok portalu SzczerbaNet (zadanie Jenkins: portal_szczerba) - potok deklaratywny.
 //
-//   SRODOWISKO=TEST (Poll SCM lub recznie): walidacja -> paczka (strona + version.json + pliki Ansible)
+//   SRODOWISKO=TEST (Poll SCM lub recznie): skan sekretow (gitleaks) -> walidacja -> paczka (strona + version.json + pliki Ansible)
 //                   -> wdrozenie na TEST (wtyczka Ansible) -> test -> archiwizacja paczki (tylko po udanym tescie)
 //   SRODOWISKO=PROD (wylacznie recznie, WERSJA = numer budowania): pobranie paczki z tego budowania
 //                   (Copy Artifact) -> zatwierdzenie (input) -> wdrozenie tej samej paczki na PROD -> test
@@ -36,6 +36,15 @@ pipeline {
 
   stages {
     // ------------------------------------------------------------- sciezka TEST
+    stage('Skan sekretow') {
+      when { expression { params.SRODOWISKO == 'TEST' } }
+      steps {
+        // gitleaks (/usr/local/bin na agencie) - cala historia repozytorium, wartosci w raporcie zamaskowane;
+        // znaleziony sekret przerywa potok, zanim paczka powstanie i trafi na serwer
+        sh 'gitleaks version && gitleaks git --redact --verbose --exit-code 1 .'
+      }
+    }
+
     stage('Walidacja') {
       when { expression { params.SRODOWISKO == 'TEST' } }
       steps {
